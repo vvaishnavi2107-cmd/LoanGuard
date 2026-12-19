@@ -247,7 +247,6 @@ export default function App() {
               lang={lang}
               t={t}
               onOpenScan={openScanAt}
-              onOpenTab={goToTab}
             />
           )}
 

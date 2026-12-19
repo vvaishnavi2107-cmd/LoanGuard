@@ -1,23 +1,15 @@
 import { useEffect, useRef } from 'react';
-import {
-  ArrowRight,
-  BookOpenCheck,
-  MessageSquareText,
-  ScanSearch,
-  ShieldQuestion,
-} from 'lucide-react';
+import { ArrowRight, ScanSearch, ShieldQuestion } from 'lucide-react';
 import type { LangCode, Translation } from '../data/i18n';
 import { HOW_TO_USE_COPY } from '../data/howToUseCopy';
 import { SCAN_FLOW_COPY } from '../data/scanFlowCopy';
 import { HeroShield3D } from './HeroShield3D';
-import { TiltSurface } from './TiltSurface';
 
 interface HomeTabProps {
   theme: 'dark' | 'light';
   lang: LangCode;
   t: Translation;
   onOpenScan: (page: 'check' | 'sandbox') => void;
-  onOpenTab: (tab: 'ask' | 'guide') => void;
 }
 
 export function HomeTab({
@@ -25,7 +17,6 @@ export function HomeTab({
   lang,
   t,
   onOpenScan,
-  onOpenTab,
 }: HomeTabProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const flow = SCAN_FLOW_COPY[lang];
@@ -58,41 +49,6 @@ export function HomeTab({
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const cards = [
-    {
-      id: 'scan',
-      title: flow.homeScanTitle,
-      desc: flow.homeScanDesc,
-      Icon: ScanSearch,
-      onClick: () => onOpenScan('check'),
-      accent: true,
-    },
-    {
-      id: 'sandbox',
-      title: flow.homeSandboxTitle,
-      desc: flow.homeSandboxDesc,
-      Icon: ShieldQuestion,
-      onClick: () => onOpenScan('sandbox'),
-      accent: false,
-    },
-    {
-      id: 'ask',
-      title: flow.homeAskTitle,
-      desc: flow.homeAskDesc,
-      Icon: MessageSquareText,
-      onClick: () => onOpenTab('ask'),
-      accent: false,
-    },
-    {
-      id: 'guide',
-      title: flow.homeGuideTitle,
-      desc: flow.homeGuideDesc,
-      Icon: BookOpenCheck,
-      onClick: () => onOpenTab('guide'),
-      accent: false,
-    },
-  ];
 
   return (
     <div id="panel-home" role="tabpanel" aria-labelledby="tab-home">
@@ -148,29 +104,6 @@ export function HomeTab({
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* 2x2 Frosted Glass Quick-Action Grid */}
-      <section className="home-grid" aria-label="Main features">
-        {cards.map(({ id, title, desc, Icon, onClick, accent }) => (
-          <TiltSurface
-            key={id}
-            as="div"
-            className={`home-tile card-tilt-shell ${accent ? 'featured' : ''}`}
-            maxTilt={3.8}
-          >
-            <button type="button" className="home-tile-btn" onClick={onClick}>
-              <div className="home-tile-head">
-                <span className="home-tile-icon" aria-hidden="true">
-                  <Icon size={18} />
-                </span>
-                <ArrowRight size={15} aria-hidden="true" className="home-tile-arrow" />
-              </div>
-              <h3>{title}</h3>
-              <p>{desc}</p>
-            </button>
-          </TiltSurface>
-        ))}
       </section>
     </div>
   );
