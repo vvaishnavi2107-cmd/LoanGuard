@@ -1,0 +1,6 @@
+{
+  "name": "LoanGuard",
+  "description": "On-device fake-loan message and link checker supporting 10 Indian languages with zero network calls.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
