@@ -257,7 +257,7 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         };
       };
 
-      // Subtle warm atmospheric halo behind shield
+      // Subtle cool atmospheric halo behind shield
       const glow = ctx.createRadialGradient(
         cx + ptrX * 16,
         cy + ptrY * 14,
@@ -267,13 +267,13 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         scale * 1.45
       );
       if (isLight) {
-        glow.addColorStop(0, 'rgba(232, 145, 84, 0.24)');
-        glow.addColorStop(0.55, 'rgba(133, 38, 22, 0.08)');
-        glow.addColorStop(1, 'rgba(133, 38, 22, 0)');
+        glow.addColorStop(0, 'rgba(71, 125, 143, 0.24)');
+        glow.addColorStop(0.55, 'rgba(7, 65, 105, 0.09)');
+        glow.addColorStop(1, 'rgba(7, 65, 105, 0)');
       } else {
-        glow.addColorStop(0, 'rgba(232, 145, 84, 0.26)');
-        glow.addColorStop(0.45, 'rgba(133, 38, 22, 0.16)');
-        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        glow.addColorStop(0, 'rgba(71, 125, 143, 0.30)');
+        glow.addColorStop(0.45, 'rgba(7, 65, 105, 0.22)');
+        glow.addColorStop(1, 'rgba(7, 22, 44, 0)');
       }
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
@@ -285,7 +285,7 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
       ctx.scale(1, 0.34);
       ctx.beginPath();
       ctx.arc(0, 0, scale * 1.34, 0, Math.PI * 2);
-      ctx.strokeStyle = isLight ? 'rgba(133, 38, 22, 0.28)' : 'rgba(232, 145, 84, 0.28)';
+      ctx.strokeStyle = isLight ? 'rgba(7, 65, 105, 0.28)' : 'rgba(71, 125, 143, 0.36)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 6]);
       ctx.stroke();
@@ -317,7 +317,7 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         );
         if (pos.z < 0) {
           const pp = project(pos);
-          ctx.fillStyle = isLight ? 'rgba(133, 38, 22, 0.24)' : 'rgba(232, 145, 84, 0.30)';
+          ctx.fillStyle = isLight ? 'rgba(7, 65, 105, 0.24)' : 'rgba(71, 125, 143, 0.38)';
           ctx.fillRect(pp.sx - p.size * 0.5, pp.sy - p.size * 0.5, p.size, p.size);
         }
       }
@@ -349,19 +349,19 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
 
         if (isLight) {
           if (face.kind === 'core') {
-            ctx.fillStyle = `rgba(232, 145, 84, ${0.14 + ndl * 0.2 + spec * 0.22})`;
+            ctx.fillStyle = `rgba(71, 125, 143, ${0.14 + ndl * 0.2 + spec * 0.22})`;
           } else if (face.kind === 'bevel') {
-            ctx.fillStyle = `rgba(133, 38, 22, ${0.16 + fresnel * 0.16})`;
+            ctx.fillStyle = `rgba(7, 65, 105, ${0.16 + fresnel * 0.16})`;
           } else {
-            ctx.fillStyle = `rgba(133, 38, 22, ${0.07 + ndl * 0.11 + fresnel * 0.12})`;
+            ctx.fillStyle = `rgba(7, 65, 105, ${0.07 + ndl * 0.11 + fresnel * 0.12})`;
           }
         } else {
           if (face.kind === 'core') {
-            ctx.fillStyle = `rgba(232, 145, 84, ${0.08 + ndl * 0.22 + spec * 0.34})`;
+            ctx.fillStyle = `rgba(71, 125, 143, ${0.12 + ndl * 0.24 + spec * 0.34})`;
           } else if (face.kind === 'bevel') {
-            ctx.fillStyle = `rgba(133, 38, 22, ${0.24 + fresnel * 0.22})`;
+            ctx.fillStyle = `rgba(7, 65, 105, ${0.28 + fresnel * 0.24})`;
           } else {
-            ctx.fillStyle = `rgba(133, 38, 22, ${0.12 + ndl * 0.14 + fresnel * 0.18})`;
+            ctx.fillStyle = `rgba(10, 42, 70, ${0.20 + ndl * 0.16 + fresnel * 0.20})`;
           }
         }
         ctx.fill();
@@ -369,8 +369,8 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         // Crisp internal glint rim on front-facing prism facets
         if (spec > 0.42) {
           ctx.strokeStyle = isLight
-            ? `rgba(255, 213, 169, ${0.4 + spec * 0.35})`
-            : `rgba(255, 213, 169, ${0.26 + spec * 0.45})`;
+            ? `rgba(255, 255, 255, ${0.45 + spec * 0.35})`
+            : `rgba(255, 255, 255, ${0.30 + spec * 0.45})`;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -387,12 +387,12 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         ctx.moveTo(pa.sx, pa.sy);
         ctx.lineTo(pb.sx, pb.sy);
         if (isLight) {
-          ctx.strokeStyle = `rgba(133, 38, 22, ${0.18 + frontMix * 0.58})`;
+          ctx.strokeStyle = `rgba(7, 65, 105, ${0.18 + frontMix * 0.58})`;
         } else {
           ctx.strokeStyle =
             frontMix > 0.55
-              ? `rgba(232, 145, 84, ${0.32 + frontMix * 0.58})`
-              : `rgba(133, 38, 22, ${0.3 + frontMix * 0.48})`;
+              ? `rgba(71, 125, 143, ${0.38 + frontMix * 0.54})`
+              : `rgba(7, 65, 105, ${0.34 + frontMix * 0.48})`;
         }
         ctx.lineWidth = frontMix > 0.65 ? 1.15 : 0.7;
         ctx.stroke();
@@ -403,7 +403,7 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         const p = projected[vIdx];
         if (p.z > -0.1) {
           const tick = 3.5;
-          ctx.strokeStyle = isLight ? 'rgba(42, 0, 1, 0.75)' : 'rgba(255, 213, 169, 0.85)';
+          ctx.strokeStyle = isLight ? 'rgba(7, 22, 44, 0.75)' : 'rgba(255, 255, 255, 0.88)';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(p.sx - tick, p.sy);
@@ -414,7 +414,7 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         }
       }
 
-      // Foreground amber square particles (strict 0px motif!)
+      // Foreground cool sand square particles (strict 0px motif!)
       for (const p of PARTICLES) {
         const angle = elapsed * p.speed + p.phase;
         const pos = rotatePoint(
@@ -429,7 +429,7 @@ export function HeroShield3D({ theme }: HeroShield3DProps) {
         );
         if (pos.z >= 0) {
           const pp = project(pos);
-          ctx.fillStyle = isLight ? 'rgba(133, 38, 22, 0.46)' : 'rgba(255, 213, 169, 0.58)';
+          ctx.fillStyle = isLight ? 'rgba(7, 65, 105, 0.46)' : 'rgba(255, 255, 255, 0.62)';
           ctx.fillRect(pp.sx - p.size * 0.5, pp.sy - p.size * 0.5, p.size, p.size);
         }
       }

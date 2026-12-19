@@ -13,7 +13,6 @@ import {
   X,
 } from 'lucide-react';
 import { AskTab } from './components/AskTab';
-import { GlassMaskBackground } from './components/GlassMaskBackground';
 import { GuideTab } from './components/GuideTab';
 import { HomeTab } from './components/HomeTab';
 import { LanguageGate } from './components/LanguageGate';
@@ -149,9 +148,8 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--fg)', position: 'relative' }}>
-      {/* Pure Obsidian Caustic Light Pool + Translucent Rotating 3D Glass Human Mask */}
+      {/* Warm Ambient Light Pools for Real Frosted-Glass Refraction (zero blue/purple) */}
       <div className="ambient-glass-bg" aria-hidden="true" />
-      <GlassMaskBackground theme={theme} />
 
       {/* First-Load Auto-Detector (shown after Home page paints) / Reopenable Manual Language Picker */}
       {showGate && (
