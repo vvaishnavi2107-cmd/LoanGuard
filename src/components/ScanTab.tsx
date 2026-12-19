@@ -18,6 +18,7 @@ import type { LangCode, Translation } from '../data/i18n';
 import { SCAN_FLOW_COPY } from '../data/scanFlowCopy';
 import type { ScanResult } from '../engine/analyzer';
 import { playLocalizedAudio, stopAllAudio, verdictToClipKey } from '../engine/audio';
+import { EmergencyActionKit } from './EmergencyActionKit';
 import { SandboxView } from './SandboxView';
 import { TiltSurface } from './TiltSurface';
 
@@ -665,6 +666,11 @@ export function ScanTab({
               </button>
             </div>
           </TiltSurface>
+
+          {/* Emergency Action Kit + Shareable Family Warning Card (risk score >= 45) */}
+          {result.riskScore >= 45 && (
+            <EmergencyActionKit message={message} result={result} t={t} />
+          )}
 
           {/* Sandbox Teaser Card below Result as well */}
           <TiltSurface as="section" className="card sandbox-cta-card card-tilt-shell" maxTilt={3.2}>
