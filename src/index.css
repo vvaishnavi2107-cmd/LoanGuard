@@ -6,7 +6,7 @@
   --surface: #0A2A46;
   --inner: #074169;
   --fg: #FFFFFF;
-  --muted: #a6bcc6;
+  --muted: rgba(255, 255, 255, 0.72);
   --line: #477D8F;
   --accent: #477D8F;
   --accent2: #074169;
@@ -20,12 +20,12 @@
   --bad-soft: rgba(136, 99, 87, 0.34);
   --dot: #1f4d6e;
   --nav-bg: rgba(10, 42, 70, 0.68);
-  --glass-surface: rgba(10, 42, 70, 0.56);
+  --glass-surface: rgba(10, 42, 70, 0.58);
   --glass-inner: rgba(7, 65, 105, 0.42);
   --glass-strong: rgba(10, 42, 70, 0.78);
-  --glass-edge: rgba(255, 255, 255, 0.16);
-  --glass-rim: rgba(71, 125, 143, 0.44);
-  --glass-border: rgba(71, 125, 143, 0.38);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-rim: rgba(255, 255, 255, 0.18);
+  --glass-border: rgba(71, 125, 143, 0.45);
   color-scheme: dark;
 }
 
@@ -629,7 +629,7 @@ input:focus-visible {
 .bar > i {
   display: block;
   height: 100%;
-  transition: width 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 480ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease;
 }
 
 .bar > i.good {
@@ -1241,7 +1241,7 @@ input:focus-visible {
 }
 
 .manual-lang-select:hover {
-  background: rgba(232, 145, 84, 0.08);
+  background: rgba(71, 125, 143, 0.18);
 }
 
 .manual-lang-top {
@@ -1542,8 +1542,8 @@ input:focus-visible {
   min-height: clamp(400px, 50vh, 540px);
   padding: 64px 36px;
   box-shadow:
-    inset 0 1px 0 rgba(232, 145, 84, 0.22),
-    0 14px 34px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 [data-theme="light"] .hero.hero-3d {
@@ -1635,16 +1635,23 @@ input:focus-visible {
   position: relative;
   --rx: 0deg;
   --ry: 0deg;
+  --lift: 0px;
   --mx: 50%;
   --my: 50%;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transform: translate3d(0, var(--lift), 0) rotateX(var(--rx)) rotateY(var(--ry));
   transform-style: preserve-3d;
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .tilt-surface[data-tilting="true"] {
-  transition: transform 110ms linear, border-color 180ms ease;
+  transition:
+    transform 110ms linear,
+    border-color 220ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tilt-sheen {
@@ -1682,8 +1689,8 @@ input:focus-visible {
 
 .card-tilt-shell {
   box-shadow:
-    inset 0 1px 0 rgba(232, 145, 84, 0.14),
-    0 10px 26px rgba(0, 0, 0, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 [data-theme="light"] .card-tilt-shell {
@@ -1704,8 +1711,8 @@ input:focus-visible {
 .mic-tilt-surface .tap-to-speak-btn {
   margin-top: 0;
   box-shadow:
-    inset 0 1px 0 rgba(232, 145, 84, 0.25),
-    0 6px 18px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 24px rgba(0, 0, 0, 0.48);
 }
 
 [data-theme="light"] .mic-tilt-surface .tap-to-speak-btn {
@@ -1746,7 +1753,10 @@ input:focus-visible {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #000000;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 24%, rgba(10, 42, 70, 0.72) 0%, rgba(7, 65, 105, 0.24) 42%, rgba(0, 0, 0, 0) 76%),
+    radial-gradient(circle 480px at 50% 58%, rgba(7, 65, 105, 0.26) 0%, rgba(10, 42, 70, 0.10) 45%, rgba(0, 0, 0, 0) 74%),
+    #000000;
 }
 
 [data-theme="light"] .ambient-glass-bg {
@@ -1761,14 +1771,12 @@ input:focus-visible {
 
 .hero.hero-3d {
   background-color: var(--glass-surface);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-color: var(--glass-border);
   box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    inset 1px 0 0 var(--glass-edge),
-    inset 0 -1px 0 rgba(7, 22, 44, 0.36),
-    0 18px 42px rgba(7, 22, 44, 0.54);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
 .card::before,
@@ -2404,6 +2412,133 @@ input:focus-visible {
   background: var(--good-soft);
   border-color: var(--good);
   color: var(--good);
+}
+
+/* =========================================================
+   3D Glassmorphism Finish (Dark Mode) & 60fps Micro-Motion
+   ========================================================= */
+@keyframes glass-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .verdict-card,
+:root:not([data-theme="light"]) .emergency-kit-card,
+:root:not([data-theme="light"]) .hero.hero-3d,
+:root:not([data-theme="light"]) .gate-card {
+  background-color: rgba(10, 42, 70, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 40px rgba(0, 0, 0, 0.65);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root:not([data-theme="light"]) .card:not(.verdict-card):not(.emergency-kit-card),
+:root:not([data-theme="light"]) .hero.hero-3d,
+:root:not([data-theme="light"]) .gate-card {
+  border-color: rgba(71, 125, 143, 0.45);
+}
+
+:root:not([data-theme="light"]) .card:not(.tilt-surface):hover,
+:root:not([data-theme="light"]) .verdict-card:not(.tilt-surface):hover,
+:root:not([data-theme="light"]) .emergency-kit-card:not(.tilt-surface):hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: #477D8F;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 44px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(71, 125, 143, 0.28);
+}
+
+:root:not([data-theme="light"]) .tilt-surface.card:hover,
+:root:not([data-theme="light"]) .tilt-surface.verdict-card:hover,
+:root:not([data-theme="light"]) .tilt-surface.emergency-kit-card:hover,
+:root:not([data-theme="light"]) .hero.hero-3d:hover {
+  --lift: -2px;
+  border-color: #477D8F;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 44px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(71, 125, 143, 0.28);
+}
+
+/* Staggered GPU-composited reveal on Result screen */
+.verdict-card {
+  animation: glass-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.emergency-kit-card {
+  animation: glass-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.sandbox-cta-card {
+  animation: glass-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+/* Tactile press feedback on buttons & tab switches */
+.btn,
+.btn-primary,
+.nav-tab,
+.scan-step-btn,
+.guess-btn {
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.btn:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.nav-tab:active,
+.scan-step-btn:active:not(:disabled),
+.guess-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict-card,
+  .emergency-kit-card,
+  .sandbox-cta-card {
+    animation: none !important;
+  }
+
+  :root:not([data-theme="light"]) .card:not(.tilt-surface):hover,
+  :root:not([data-theme="light"]) .verdict-card:not(.tilt-surface):hover,
+  :root:not([data-theme="light"]) .emergency-kit-card:not(.tilt-surface):hover {
+    transform: none !important;
+  }
+
+  :root:not([data-theme="light"]) .tilt-surface.card:hover,
+  :root:not([data-theme="light"]) .tilt-surface.verdict-card:hover,
+  :root:not([data-theme="light"]) .tilt-surface.emergency-kit-card:hover,
+  :root:not([data-theme="light"]) .hero.hero-3d:hover {
+    --lift: 0px !important;
+  }
+
+  .btn:active:not(:disabled),
+  .btn-primary:active:not(:disabled),
+  .nav-tab:active,
+  .scan-step-btn:active:not(:disabled),
+  .guess-btn:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .bar > i {
+    transition: none !important;
+  }
 }
 
 
