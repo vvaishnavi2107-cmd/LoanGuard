@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpenCheck,
-  Cpu,
   Globe,
+  Home,
   LocateFixed,
   Lock,
   MessageSquareText,
@@ -13,22 +13,22 @@ import {
   X,
 } from 'lucide-react';
 import { AskTab } from './components/AskTab';
-import { EvalTab } from './components/EvalTab';
 import { GuideTab } from './components/GuideTab';
+import { HomeTab } from './components/HomeTab';
 import { LanguageGate } from './components/LanguageGate';
-import { ScanTab } from './components/ScanTab';
+import { ScanTab, type ScanPage } from './components/ScanTab';
 import {
-  LANG_OPTIONS,
   TRANSLATIONS,
   getLangMeta,
   isValidLangCode,
   type LangCode,
 } from './data/i18n';
 import type { PresetId } from './data/presets';
+import { SCAN_FLOW_COPY } from './data/scanFlowCopy';
 import { analyzeMessage, type ScanResult } from './engine/analyzer';
 import type { RegionDetectionResult } from './engine/regionLang';
 
-type TabId = 'scan' | 'ask' | 'eval' | 'guide';
+type TabId = 'home' | 'scan' | 'ask' | 'guide';
 type ThemeMode = 'dark' | 'light';
 
 // Strictly stores ONLY the selected language code (e.g. "kn") — never coordinates or message text.
@@ -55,19 +55,22 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [initialSaved] = useState<LangCode | null>(() => readSavedLang());
   const [lang, setLang] = useState<LangCode>(initialSaved ?? 'en');
-  const [showGate, setShowGate] = useState<boolean>(initialSaved === null);
+  // Show the Home page FIRST, then open the language permission/picker overlay after a brief moment
+  const [showGate, setShowGate] = useState<boolean>(false);
   const [gateMode, setGateMode] = useState<'first-load' | 'reopen'>(
     initialSaved === null ? 'first-load' : 'reopen'
   );
   const [gateInitialStep, setGateInitialStep] = useState<'permission' | 'manual'>('permission');
   const [detectBanner, setDetectBanner] = useState<RegionDetectionResult | null>(null);
 
-  const [activeTab, setActiveTab] = useState<TabId>('scan');
+  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [scanPage, setScanPage] = useState<ScanPage>('check');
   const [message, setMessage] = useState<string>('');
   const [activePreset, setActivePreset] = useState<PresetId | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
 
   const t = TRANSLATIONS[lang];
+  const flow = SCAN_FLOW_COPY[lang];
   const currentLangOption = getLangMeta(lang);
 
   useEffect(() => {
@@ -77,6 +80,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
   }, [lang]);
+
+  // Brief delay so the first page (Home with 3D Shield hero) paints visibly BEFORE asking language
+  useEffect(() => {
+    if (initialSaved !== null) return;
+    const timer = window.setTimeout(() => {
+      setShowGate(true);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [initialSaved]);
 
   const applyLanguage = (code: LangCode, detected?: RegionDetectionResult) => {
     setLang(code);
@@ -99,32 +111,47 @@ export default function App() {
     }
     const scanOut = analyzeMessage(target);
     setResult(scanOut);
+    setScanPage('result');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Presets fill the input box ONLY — risk score appears strictly after user clicks "Check message"
   const handleSelectPreset = (id: PresetId, text: string) => {
     setActivePreset(id);
     setMessage(text);
-    const scanOut = analyzeMessage(text);
-    setResult(scanOut);
+    setResult(null);
   };
 
   const handleMessageChange = (val: string) => {
     setActivePreset(null);
     setMessage(val);
-    if (!val.trim()) {
-      setResult(null);
-    }
+    setResult(null);
   };
 
   const handleClear = () => {
     setMessage('');
     setActivePreset(null);
     setResult(null);
+    setScanPage('check');
+  };
+
+  const goToTab = (tab: TabId) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openScanAt = (page: 'check' | 'sandbox') => {
+    setScanPage(page);
+    setActiveTab('scan');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--fg)' }}>
-      {/* First-Load Auto-Detector / Reopenable Manual Language Picker */}
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--fg)', position: 'relative' }}>
+      {/* Warm Ambient Light Pools for Real Frosted-Glass Refraction (zero blue/purple) */}
+      <div className="ambient-glass-bg" aria-hidden="true" />
+
+      {/* First-Load Auto-Detector (shown after Home page paints) / Reopenable Manual Language Picker */}
       {showGate && (
         <LanguageGate
           mode={gateMode}
@@ -146,12 +173,17 @@ export default function App() {
       <div className="shell">
         {/* Top Header Bar */}
         <header className="app-header">
-          <div className="brand">
+          <button
+            type="button"
+            className="brand brand-btn"
+            onClick={() => goToTab('home')}
+            aria-label="LoanGuard Home"
+          >
             <span className="brand-mark" aria-hidden="true">
               <Shield size={16} />
             </span>
             <span>LoanGuard</span>
-          </div>
+          </button>
 
           <div className="header-actions">
             <button
@@ -207,44 +239,24 @@ export default function App() {
           </div>
         )}
 
-        {/* Dot-Grid Hero Section */}
-        <section className="hero">
-          <div className="hero-kicker">
-            <span>{t.heroKicker}</span>
-          </div>
-          <h1>
-            {t.heroTitle}
-            <span className="cursor-block" aria-hidden="true" />
-          </h1>
-          <p className="hero-sub">{t.heroSub}</p>
-        </section>
-
-        {/* 10-Language Segmented Switcher Grid */}
-        <nav className="lang-bar" role="group" aria-label="Language switcher">
-          {LANG_OPTIONS.map((opt) => (
-            <button
-              key={opt.code}
-              type="button"
-              className={`lang-btn ${lang === opt.code ? 'active' : ''}`}
-              aria-pressed={lang === opt.code}
-              title={opt.englishName}
-              onClick={() => {
-                setLang(opt.code);
-                saveLangCode(opt.code);
-                setDetectBanner(null);
-              }}
-            >
-              {opt.nativeLabel}
-            </button>
-          ))}
-        </nav>
-
         {/* Active Tab Content */}
         <main>
+          {activeTab === 'home' && (
+            <HomeTab
+              theme={theme}
+              lang={lang}
+              t={t}
+              onOpenScan={openScanAt}
+              onOpenTab={goToTab}
+            />
+          )}
+
           {activeTab === 'scan' && (
             <ScanTab
               lang={lang}
               t={t}
+              scanPage={scanPage}
+              onScanPageChange={setScanPage}
               message={message}
               activePreset={activePreset}
               result={result}
@@ -252,24 +264,32 @@ export default function App() {
               onSelectPreset={handleSelectPreset}
               onCheck={handleCheck}
               onClear={handleClear}
-              onOpenGuide={() => {
-                setActiveTab('guide');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onOpenGuide={() => goToTab('guide')}
             />
           )}
 
           {activeTab === 'ask' && <AskTab lang={lang} />}
 
-          {activeTab === 'eval' && <EvalTab t={t} />}
-
-          {activeTab === 'guide' && <GuideTab t={t} />}
+          {activeTab === 'guide' && <GuideTab lang={lang} t={t} />}
         </main>
       </div>
 
-      {/* Fixed Bottom Navigation Bar */}
+      {/* Fixed Bottom Navigation Bar (5 tabs: Home, Scan, Ask, Eval, Guide) */}
       <nav className="bottom-nav" role="tablist" aria-label="Main navigation">
         <div className="bottom-nav-inner">
+          <button
+            id="tab-home"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'home'}
+            aria-controls="panel-home"
+            className={`nav-tab ${activeTab === 'home' ? 'active' : ''}`}
+            onClick={() => goToTab('home')}
+          >
+            <Home size={18} aria-hidden="true" />
+            <span>{flow.homeTab}</span>
+          </button>
+
           <button
             id="tab-scan"
             type="button"
@@ -277,10 +297,7 @@ export default function App() {
             aria-selected={activeTab === 'scan'}
             aria-controls="panel-scan"
             className={`nav-tab ${activeTab === 'scan' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('scan');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => goToTab('scan')}
           >
             <ScanSearch size={18} aria-hidden="true" />
             <span>{t.tabs.scan}</span>
@@ -293,29 +310,10 @@ export default function App() {
             aria-selected={activeTab === 'ask'}
             aria-controls="panel-ask"
             className={`nav-tab ${activeTab === 'ask' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('ask');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => goToTab('ask')}
           >
             <MessageSquareText size={18} aria-hidden="true" />
             <span>{t.tabs.ask}</span>
-          </button>
-
-          <button
-            id="tab-eval"
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'eval'}
-            aria-controls="panel-eval"
-            className={`nav-tab ${activeTab === 'eval' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('eval');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            <Cpu size={18} aria-hidden="true" />
-            <span>{t.tabs.eval}</span>
           </button>
 
           <button
@@ -325,10 +323,7 @@ export default function App() {
             aria-selected={activeTab === 'guide'}
             aria-controls="panel-guide"
             className={`nav-tab ${activeTab === 'guide' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab('guide');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => goToTab('guide')}
           >
             <BookOpenCheck size={18} aria-hidden="true" />
             <span>{t.tabs.guide}</span>

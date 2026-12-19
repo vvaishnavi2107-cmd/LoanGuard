@@ -27,7 +27,6 @@ export const I18N_MORE: Record<'pa' | 'mr' | 'ml' | 'bn' | 'gu', Translation> = 
       presetNames: {
         'fee-sms': 'ਨਕਲੀ ਲੋਨ ਫ਼ੀਸ SMS',
         'apk-app': 'ਨਕਲੀ .APK ਲੋਨ ਐਪ',
-        'regional-urgent': 'ਹਿੰਦੀ ਜ਼ਰੂਰੀ ਆਫ਼ਰ',
         'legit-emi': 'ਅਸਲੀ ਬੈਂਕ EMI ਯਾਦ-ਦਹਾਨੀ',
       },
       presetTagScam: 'ਠੱਗੀ ਨਮੂਨਾ',
@@ -158,7 +157,6 @@ export const I18N_MORE: Record<'pa' | 'mr' | 'ml' | 'bn' | 'gu', Translation> = 
       presetNames: {
         'fee-sms': 'बनावट कर्ज शुल्क SMS',
         'apk-app': 'बनावट .APK कर्ज अ‍ॅप',
-        'regional-urgent': 'हिंदी तातडीची ऑफर',
         'legit-emi': 'खरे बँक EMI स्मरणपत्र',
       },
       presetTagScam: 'फसवणूक नमुना',
@@ -289,7 +287,6 @@ export const I18N_MORE: Record<'pa' | 'mr' | 'ml' | 'bn' | 'gu', Translation> = 
       presetNames: {
         'fee-sms': 'വ്യാജ ലോൺ ഫീസ് SMS',
         'apk-app': 'വ്യാജ .APK ലോൺ ആപ്പ്',
-        'regional-urgent': 'ഹിന്ദി അടിയന്തര ഓഫർ',
         'legit-emi': 'യഥാർത്ഥ ബാങ്ക് EMI ഓർമ്മപ്പെടുത്തൽ',
       },
       presetTagScam: 'തട്ടിപ്പ് മാതൃക',
@@ -420,7 +417,6 @@ export const I18N_MORE: Record<'pa' | 'mr' | 'ml' | 'bn' | 'gu', Translation> = 
       presetNames: {
         'fee-sms': 'ভুয়ো লোন ফি SMS',
         'apk-app': 'ভুয়ো .APK লোন অ্যাপ',
-        'regional-urgent': 'হিন্দি জরুরি অফার',
         'legit-emi': 'আসল ব্যাংক EMI রিমাইন্ডার',
       },
       presetTagScam: 'প্রতারণার নমুনা',
@@ -551,7 +547,6 @@ export const I18N_MORE: Record<'pa' | 'mr' | 'ml' | 'bn' | 'gu', Translation> = 
       presetNames: {
         'fee-sms': 'નકલી લોન ફી SMS',
         'apk-app': 'નકલી .APK લોન એપ',
-        'regional-urgent': 'હિન્દી તાકીદની ઑફર',
         'legit-emi': 'સાચી બેંક EMI રિમાઇન્ડર',
       },
       presetTagScam: 'છેતરપિંડી નમૂનો',

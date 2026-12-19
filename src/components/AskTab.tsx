@@ -12,13 +12,14 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS, getLangMeta, type LangCode } from '../data/i18n';
 import type { ScanResult } from '../engine/analyzer';
-import { playLocalizedAudio, stopAllAudio } from '../engine/audio';
+import { playLocalizedAudio, stopAllAudio, verdictToClipKey } from '../engine/audio';
 import {
   ASK_COPY,
   QUICK_REPLIES,
   processChatTurn,
   type FaqId,
 } from '../engine/chatbot';
+import { TiltSurface } from './TiltSurface';
 
 interface ChatMessage {
   id: string;
@@ -127,12 +128,30 @@ export function AskTab({ lang }: AskTabProps) {
     }
 
     const lines = msg.text.split(/\n+/).filter(Boolean);
-    const clipKey = msg.mode === 'welcome' ? 'welcome' : msg.faqId ? `faq-${msg.faqId}` : undefined;
+    let clipKeys: string[] | undefined;
+    let clipKey: string | undefined;
+
+    if (msg.mode === 'scan' && msg.scanResult) {
+      const vClip = verdictToClipKey(msg.scanResult.verdict);
+      clipKeys = msg.scanResult.verdict === 'good' ? [vClip] : [vClip, 'steps'];
+    } else if (
+      msg.mode === 'sensitive' ||
+      msg.faqId === 'shared_otp' ||
+      msg.faqId === 'report_scam'
+    ) {
+      clipKeys = ['steps'];
+    } else if (msg.mode === 'welcome') {
+      clipKey = 'welcome';
+    } else if (msg.faqId) {
+      clipKey = `faq-${msg.faqId}`;
+    }
+
     const runId = ++speechRunIdRef.current;
 
     playLocalizedAudio({
       lang: msg.lang,
       clipKey,
+      clipKeys,
       textChunks: lines,
       voices,
       onFallbackNotice: (note) => {
@@ -382,17 +401,19 @@ export function AskTab({ lang }: AskTabProps) {
           </div>
         )}
 
-        {/* Prominent Tap to Speak Microphone Button */}
-        <button
-          type="button"
-          className={`btn tap-to-speak-btn ${micActive ? 'recording' : ''}`}
-          onClick={handleToggleMic}
-          aria-pressed={micActive}
-        >
-          {micActive ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
-          <span>{micActive ? askCopy.listening : askCopy.tapToSpeak}</span>
-          <span className="tap-to-speak-locale">{langMeta.speechLang}</span>
-        </button>
+        {/* Prominent 3D Tilted Tap to Speak Voice Mic Tile */}
+        <TiltSurface className="mic-tilt-surface" maxTilt={5.5}>
+          <button
+            type="button"
+            className={`btn tap-to-speak-btn ${micActive ? 'recording' : ''}`}
+            onClick={handleToggleMic}
+            aria-pressed={micActive}
+          >
+            {micActive ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+            <span>{micActive ? askCopy.listening : askCopy.tapToSpeak}</span>
+            <span className="tap-to-speak-locale">{langMeta.speechLang}</span>
+          </button>
+        </TiltSurface>
 
         {/* Composer */}
         <form

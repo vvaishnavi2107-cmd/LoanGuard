@@ -29,7 +29,6 @@ export const I18N_CORE: Record<'en' | 'hi' | 'kn' | 'te' | 'ta', Translation> = 
       presetNames: {
         'fee-sms': 'Fake Loan Fee SMS',
         'apk-app': 'Fake .APK Loan App',
-        'regional-urgent': 'Hindi Urgent Offer',
         'legit-emi': 'Legit Bank EMI Reminder',
       },
       presetTagScam: 'Scam demo',
@@ -193,7 +192,6 @@ export const I18N_CORE: Record<'en' | 'hi' | 'kn' | 'te' | 'ta', Translation> = 
       presetNames: {
         'fee-sms': 'नकली लोन फीस SMS',
         'apk-app': 'नकली .APK लोन ऐप',
-        'regional-urgent': 'हिन्दी जल्दबाज़ी ऑफ़र',
         'legit-emi': 'असली बैंक EMI रिमाइंडर',
       },
       presetTagScam: 'ठगी उदाहरण',
@@ -324,7 +322,6 @@ export const I18N_CORE: Record<'en' | 'hi' | 'kn' | 'te' | 'ta', Translation> = 
       presetNames: {
         'fee-sms': 'ನಕಲಿ ಲೋನ್ ಶುಲ್ಕ SMS',
         'apk-app': 'ನಕಲಿ .APK ಲೋನ್ ಆಪ್',
-        'regional-urgent': 'ಹಿಂದಿ ತುರ್ತು ಆಫರ್',
         'legit-emi': 'ನಿಜವಾದ ಬ್ಯಾಂಕ್ EMI ಜ್ಞಾಪನೆ',
       },
       presetTagScam: 'ವಂಚನೆ ಮಾದರಿ',
@@ -455,7 +452,6 @@ export const I18N_CORE: Record<'en' | 'hi' | 'kn' | 'te' | 'ta', Translation> = 
       presetNames: {
         'fee-sms': 'నకిలీ లోన్ ఫీజు SMS',
         'apk-app': 'నకిలీ .APK లోన్ యాప్',
-        'regional-urgent': 'హిందీ అత్యవసర ఆఫర్',
         'legit-emi': 'అసలైన బ్యాంక్ EMI రిమైండర్',
       },
       presetTagScam: 'మోసం నమూనా',
@@ -586,7 +582,6 @@ export const I18N_CORE: Record<'en' | 'hi' | 'kn' | 'te' | 'ta', Translation> = 
       presetNames: {
         'fee-sms': 'போலி கடன் கட்டண SMS',
         'apk-app': 'போலி .APK கடன் செயலி',
-        'regional-urgent': 'இந்தி அவசர சலுகை',
         'legit-emi': 'உண்மையான வங்கி EMI நினைவூட்டல்',
       },
       presetTagScam: 'மோசடி மாதிரி',

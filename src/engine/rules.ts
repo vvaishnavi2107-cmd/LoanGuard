@@ -39,17 +39,20 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
   let risk = 0;
   let criticalFloor = 0;
 
-  // 1. Upfront processing / insurance / GST / registration fee across all 10 languages
+  // 1. Upfront processing / insurance / GST / registration / generic advance fee across all 10 languages
   const feeEvidence = hasAny(haystack, [
-    /\b(?:pay|send|deposit|transfer|upi|gpay|phonepe|paytm)\b.{0,36}\b(?:processing|insurance|gst|file|registration|security|verification|noc|disbursal|disbursement|clearance|activation|token)\s*(?:fee|fees|charge|charges|amount|deposit|money|payment)?\b/i,
-    /\b(?:processing|insurance|file|registration|gst|noc|security|activation|verification)\s*(?:\+|&|and|\/)?\s*(?:processing|insurance|file|gst|charge|charges|fee|fees)\b.{0,34}\b(?:before|first|release|disburse|unlock|within|hour|urgent|pay|send)\b/i,
-    /\b(?:advance|upfront)\s+(?:fee|fees|charge|charges|payment|deposit|emi)\b/i,
-    /\b(?:file\s*charge|processing\s*fee|insurance\s*fee|gst\s*fee|gst\s*charge|noc\s*charge)\b/i,
+    /\b(?:pay|send|deposit|transfer|upi|gpay|phonepe|paytm)\b.{0,42}\b(?:processing|insurance|gst|file|registration|security|verification|noc|disbursal|disbursement|clearance|activation|token|agreement|stamp|kyc|sanction|unlock|refundable)\s*(?:fee|fees|charge|charges|amount|deposit|money|payment)?\b/i,
+    /\b(?:processing|insurance|file|registration|gst|noc|security|activation|verification|agreement|stamp\s*duty|kyc|sanction|unlock|refundable)\s*(?:\+|&|and|\/)?\s*(?:processing|insurance|file|gst|charge|charges|fee|fees|deposit)\b/i,
+    /\b(?:pay|send|transfer|deposit|gpay|phonepe|paytm)\s+(?:rs\.?|₹|inr)?\s*\d[\d,]*.{0,42}\b(?:loan|approve|approval|release|unlock|claim|first|before|receive|disburse|upi|now|today)\b/i,
+    /\b(?:advance|upfront)\s+(?:fee|fees|charge|charges|payment|deposit|emi|money|amount)\b/i,
+    /\b(?:file\s*charge|processing\s*fee|insurance\s*fee|gst\s*fee|gst\s*charge|noc\s*charge|fast[\s-]*track\s*fee)\b/i,
     // Hindi / Marathi (Devanagari)
-    /(?:प्रोसेसिंग|फाइल|बीमा|जीएसटी|GST|रजिस्ट्रेशन|नोंदणी|विमा|अग्रिम|आगाऊ|सुरक्षा)\s*(?:फीस|शुल्क|चार्ज|राशि|रक्कम)/i,
-    /(?:फीस|शुल्क|चार्ज).{0,22}(?:जमा|भुगतान|भेजें|पाठवा|भरा|दें|UPI|यूपीआई)/i,
+    /(?:प्रोसेसिंग|फाइल|बीमा|जीएसटी|GST|रजिस्ट्रेशन|नोंदणी|विमा|अग्रिम|आगाऊ|सुरक्षा|सत्यापन)\s*(?:फीस|शुल्क|चार्ज|राशि|रक्कम)/i,
+    /(?:फीस|शुल्क|चार्ज).{0,26}(?:जमा|भुगतान|भेजें|पाठवा|भरा|दें|UPI|यूपीआई)/i,
+    /(?:₹\s*\d+|रुपये).{0,22}(?:भेजें|पाठवा|भरा|UPI|यूपीआई)/i,
     // Kannada
     /(?:ಪ್ರೊಸೆಸಿಂಗ್|ಫೈಲ್|ವಿಮಾ|ವಿಮೆ|ಜಿಎಸ್‌ಟಿ|GST|ನೋಂದಣಿ|ಮುಂಗಡ)\s*(?:ಶುಲ್ಕ|ಹಣ|ಫೀಸ್|ಚಾರ್ಜ್)/i,
+    /(?:ಶುಲ್ಕ|ಹಣ).{0,24}(?:ಪಾವತಿಸಿ|ಕಳುಹಿಸಿ|ಯುಪಿಐ|UPI|ಕಟ್ಟಿ)/i,
     // Telugu
     /(?:ప్రాసెసింగ్|ఫైల్|బీమా|జీఎస్టీ|GST|రిజిస్ట్రేషన్|ముందస్తు)\s*(?:ఫీజు|రుసుము|చార్జ్|డబ్బు)/i,
     // Tamil
@@ -64,19 +67,19 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
     /(?:પ્રોસેસિંગ|ફાઇલ|વીમા|જીએસટી|GST|રજીસ્ટ્રેશન|અગાઉથી|એડવાન્સ)\s*(?:ફી|ચાર્જ|રકમ)/i,
   ]);
   const negatedFee =
-    /\b(?:never|no|not|doesn'?t|does\s+not)\s+(?:asks?\s+for|charges?|demands?)\b.{0,48}\b(?:fee|fees|otp|pin|advance|upfront|processing)\b/i.test(
+    /\b(?:never|does\s+not|doesn'?t|will\s+never|do\s+not)\s+(?:asks?\s+for|charges?|demands?|requests?)\b.{0,48}\b(?:fee|fees|otp|pin|advance|upfront|processing)\b/i.test(
       haystack
     ) ||
-    /(?:शुल्क|फीस|ಶುಲ್ಕ|ఫీజు|கட்டணம்|ਫ਼ੀਸ|ਫੀਸ|ഫീസ്|ফি|ફી).{0,26}(?:नहीं\s*मांग|कभी\s*नहीं|मागत\s*नाही|ಕೇಳುವುದಿಲ್ಲ|ಅడగదు|அడగవు|கேட்பதில்லை|ਨਹੀਂ\s*ਮੰਗ|ചോദിക്കില്ല|চায়\s*না|માંગતી\s*નથી)/i.test(
+    /(?:शुल्क|फीस|ಶುಲ್ಕ|ఫీజు|கட்டணம்|ਫ਼ੀਸ|ਫੀਸ|ഫീസ്|ফি|ફી).{0,28}(?:नहीं\s*मांग|मागत\s*नाही|ಕೇಳುವುದಿಲ್ಲ|ಅడగదు|கேட்பதில்லை|ਨਹੀਂ\s*ਮੰਗ|ചോദിക്കില്ല|চায়\s*না|માંગતી\s*નથી)/i.test(
       clean
     ) ||
-    /(?:कभी|कधीही|ಎಂದಿಗೂ|ఎప్పుడూ|எப்போதும்|ਕਦੇ|ഒരിക്കലും|কখনো|ક્યારેય).{0,52}(?:शुल्क|फीस|ಶುಲ್ಕ|ఫీజు|கட்டணம்|ਫ਼ੀਸ|ਫੀਸ|ഫീസ്|ফি|ફી)/i.test(
+    /(?:बैंक|बँक|ಬ್ಯಾಂಕ್|బ్యాంక్|வங்கி|ਬੈਂਕ|ബാങ്ക്|ব্যাংক|બેંક).{0,18}(?:कभी|कधीही|ಎಂದಿಗೂ|ఎప్పుడూ|எப்போதும்|ਕਦੇ|ഒരിക്കലും|কখনো|ક્યારેય).{0,42}(?:शुल्क|फीस|ಶುಲ್ಕ|ఫీజు|கட்டணம்|ਫ਼ੀਸ|ਫੀਸ|ഫീസ്|ফি|ફી)/i.test(
       clean
     );
 
   if (feeEvidence && !negatedFee) {
-    hits.push({ id: 'upfront_fee', severity: 'bad', points: 36, evidence: feeEvidence });
-    risk += 36;
+    hits.push({ id: 'upfront_fee', severity: 'bad', points: 38, evidence: feeEvidence });
+    risk += 38;
     criticalFloor = Math.max(criticalFloor, 68);
   }
 
@@ -118,11 +121,13 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
     risk += 24;
   }
 
-  // 4. Requests for OTP, PIN, PAN, Aadhaar, or KYC via link across all 10 languages
+  // 4. Requests for OTP, PIN, PAN, Aadhaar, card/bank details, or KYC via link across all 10 languages
   const sensitiveAskEvidence = hasAny(haystack, [
-    /\b(?:share|send|enter|submit|verify|update|complete|give|provide|upload)\b.{0,40}\b(?:otp|mpin|upi\s*pin|atm\s*pin|pin|cvv|password|pan|aadhaar|aadhar|kyc|netbanking|debit\s*card|bank\s*login)\b/i,
-    /\b(?:otp|mpin|upi\s*pin|atm\s*pin|cvv|password)\b.{0,24}\b(?:share|send|verify|confirm|required|link|whatsapp|sms)\b/i,
-    /\b(?:kyc|pan|aadhaar|aadhar)\b.{0,28}\b(?:update|verify|expire|suspended|blocked|pending|link)\b/i,
+    /\b(?:share|send|enter|submit|verify|update|complete|give|provide|upload|confirm)\b.{0,42}\b(?:otp|mpin|upi\s*pin|atm\s*pin|pin|cvv|password|pan|aadhaar|aadhar|kyc|netbanking|debit\s*card|credit\s*card|bank\s*details|bank\s*login|selfie)\b/i,
+    /\b(?:otp|mpin|upi\s*pin|atm\s*pin|cvv|password)\b.{0,24}\b(?:share|send|verify|confirm|required|link|whatsapp|sms|now|here)\b/i,
+    /\b(?:kyc|pan|aadhaar|aadhar)\b.{0,28}\b(?:update|verify|expire|expired|suspended|blocked|pending|link|urgent|today)\b/i,
+    /\b(?:click\s+(?:here|now|link|below)|tap\s+here)\b.{0,36}\b(?:claim|loan|verify|kyc|unlock|update|approve|cash|credit|now)\b/i,
+    /\b(?:account|card|sim|wallet|upi)\b.{0,24}\b(?:will\s+be\s+)?(?:blocked|suspended|frozen|deactivated|closed|cancelled)\b/i,
     /(?:OTP|ओटीपी|PIN|पिन|आधार|पैन|PAN|KYC|केवाईसी|पासवर्ड).{0,26}(?:साझा|भेजें|पाठवा|बताएं|अपडेट|सत्यापित|लिंक|दर्ज|द्या)/i,
     /(?:OTP|ಓಟಿಪಿ|PIN|ಪಿನ್|ಆಧಾರ್|ಪ್ಯಾನ್|PAN|KYC|ಕೆವೈಸಿ).{0,26}(?:ಹಂಚಿಕೊಳ್ಳಿ|ಕಳುಹಿಸಿ|ತಿಳಿಸಿ|ಅಪ್‌ಡೇಟ್|ಲಿಂಕ್|ನಮೂದಿಸಿ)/i,
     /(?:OTP|ఓటీపీ|PIN|పిన్|ఆధార్|పాన్|PAN|KYC|కేవైసీ).{0,26}(?:పంపండి|తెలియజేయండి|అప్‌డేట్|లింక్|నమోదు)/i,
@@ -133,13 +138,19 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
     /(?:OTP|PIN|આધાર|પાન|PAN|KYC).{0,26}(?:શેર|મોકલો|અપડેટ|લિંક|દાખલ)/i,
   ]);
   const isNeverShareWarningOnly =
-    /\b(?:never|do\s*not|don'?t)\s+(?:ask|asks|share|send|disclose)\b/i.test(haystack) &&
+    (/\b(?:never|do\s*not|don'?t)\s+(?:ask|asks|share|send|disclose)\b/i.test(haystack) ||
+      /(?:कभी\s*भी?|कधीही|ಎಂದಿಗೂ|ఎప్పుడూ|எப்போதும்|ਕਦੇ|ഒരിക്കലും|কখনো|ક્યારેય).{0,28}(?:साझा\s*न|शेअर\s*करू\s*नका|ಹಂಚಿಕೊಳ್ಳಬೇಡಿ|పంచుకోకండి|பகிர\s*வேண்டாம்|ਸਾਂਝਾ\s*ਨਾ|പങ്കിടരുത്|শেয়ার\s*করবেন\s*না|શેર\s*ન\s*કરો)/i.test(
+        clean
+      ) ||
+      /(?:OTP|ओटीपी|PIN|पिन).{0,22}(?:साझा\s*न\s*करें|मत\s*बताएं|किसी\s*को\s*न\s*दें|शेअर\s*करू\s*नका|ಹಂಚಿಕೊಳ್ಳಬೇಡಿ|పంచుకోకండి|பகிர\s*வேண்டாம்|ਸਾਂਝਾ\s*ਨਾ\s*ਕਰੋ|പങ്കിടരുത്|শেয়ার\s*করবেন\s*না|શેર\s*ન\s*કરો)/i.test(
+        clean
+      )) &&
     !/(?:https?:|hxxp:|\.xyz|\.top|\.click|\.loan|bit\.ly|tinyurl|wa\.me|\.apk)/i.test(rawText);
 
   if (sensitiveAskEvidence && !isNeverShareWarningOnly) {
-    hits.push({ id: 'sensitive_info', severity: 'bad', points: 30, evidence: sensitiveAskEvidence });
-    risk += 30;
-    if (linkReports.some((l) => l.status !== 'safe')) {
+    hits.push({ id: 'sensitive_info', severity: 'bad', points: 32, evidence: sensitiveAskEvidence });
+    risk += 32;
+    if (linkReports.some((l) => l.status !== 'safe') || urgencyEvidence) {
       criticalFloor = Math.max(criticalFloor, 68);
     }
   }
@@ -210,8 +221,12 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
 
   // --- Balanced Positive Legitimacy Signals ---
   const hasOfficialLink = linkReports.some((l) => l.status === 'safe' && l.matchedOfficial);
-  const mentionsOfficialDomainInText = BANK_ALLOWLIST.some((e) => lower.includes(e.domain));
-  if ((hasOfficialLink || mentionsOfficialDomainInText) && !hasForeignImpersonationLink) {
+  const mentionsOfficialDomainInText = BANK_ALLOWLIST.some((e) => {
+    const escaped = e.domain.replace(/\./g, '\\.');
+    return new RegExp(`(?:^|[^a-z0-9.-])${escaped}(?=$|[^a-z0-9.-])`, 'i').test(lower);
+  });
+  const hasAnyBadRuleNow = hits.some((h) => h.severity === 'bad');
+  if ((hasOfficialLink || mentionsOfficialDomainInText) && !hasForeignImpersonationLink && !hasAnyBadRuleNow) {
     hits.push({
       id: 'official_domain',
       severity: 'good',
@@ -229,7 +244,7 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
     /(?:कभी\s*भी?\s*OTP|कधीही\s*OTP|OTP\s*ಹಂಚಿಕೊಳ್ಳಬೇಡಿ|OTP\s*పంచుకోకండి|OTP\s*பகிர\s*வேண்டாம்|OTP\s*ਸਾਂਝਾ\s*ਨਾ|OTP\s*പങ്കിടരുത്|OTP\s*শেয়ার\s*করবেন\s*না|OTP\s*શેર\s*ન\s*કરો)/i.test(
       clean
     );
-  if (hasOtpWarning && criticalFloor === 0) {
+  if (hasOtpWarning && criticalFloor === 0 && !hasAnyBadRuleNow) {
     hits.push({ id: 'otp_warning_present', severity: 'good', points: -10 });
     risk -= 10;
   }
@@ -242,9 +257,19 @@ export function evaluateRules(rawText: string, linkReports: LinkReport[]): Rules
     /\b(?:due\s+on|scheduled\s+on|debited\s+on|auto[\s-]*debit|sufficient\s+balance)\b/i.test(
       haystack
     );
-  if (isRoutineEmi && criticalFloor === 0 && !hasForeignImpersonationLink) {
+  if (isRoutineEmi && criticalFloor === 0 && !hasForeignImpersonationLink && !hasAnyBadRuleNow) {
     hits.push({ id: 'emi_reminder_pattern', severity: 'good', points: -16 });
     risk -= 16;
+  }
+
+  // Calibrated safety floors so pasted scam/suspicious messages never get downgraded to "Likely safe"
+  const badHitCount = hits.filter((h) => h.severity === 'bad').length;
+  if (badHitCount >= 2) {
+    criticalFloor = Math.max(criticalFloor, 68);
+  } else if (badHitCount === 1) {
+    criticalFloor = Math.max(criticalFloor, 46);
+  } else if (hasPersonalSender && (isLoanPitch || linkReports.some((l) => l.status !== 'safe'))) {
+    criticalFloor = Math.max(criticalFloor, 38);
   }
 
   if (hasOfficialHeader && hits.every((h) => h.severity === 'good')) {

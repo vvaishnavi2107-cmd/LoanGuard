@@ -46,9 +46,10 @@ export function analyzeMessage(rawText: string): ScanResult {
   }
 
   const hasAnyBadRule = rulesOut.hits.some((h) => h.severity === 'bad');
+  const hasAnyWarnRule = rulesOut.hits.some((h) => h.severity === 'warn');
   const hasAnyRiskyLink = linkReports.some((l) => l.status !== 'safe');
   const hasOfficialDomain = rulesOut.hits.some((h) => h.id === 'official_domain');
-  if (!hasAnyBadRule && !hasAnyRiskyLink && hasOfficialDomain) {
+  if (!hasAnyBadRule && !hasAnyWarnRule && !hasAnyRiskyLink && hasOfficialDomain) {
     combined = Math.min(combined, 24);
   }
 

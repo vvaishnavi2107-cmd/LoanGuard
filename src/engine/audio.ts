@@ -2,9 +2,45 @@ import type { LangCode } from '../data/langMeta';
 import { getLangMeta } from '../data/langMeta';
 import { findBestVoice, transliterateIndicToLatin } from './transliterate';
 
+export type ClipKey = 'safe' | 'suspicious' | 'scam' | 'steps';
+
+// Exact bundled natural voice recordings uploaded to /public/assets/aistudio/
+export const UPLOADED_AUDIO_CLIPS: Partial<Record<LangCode, Partial<Record<ClipKey, string>>>> = {
+  en: {
+    safe: '/assets/aistudio/en-safe_cbe0df43.mp3',
+    suspicious: '/assets/aistudio/en-suspicious_27d91509.mp3',
+    scam: '/assets/aistudio/en-scam_eac1e4d9.mp3',
+    steps: '/assets/aistudio/en-steps_2ca204ef.mp3',
+  },
+  hi: {
+    safe: '/assets/aistudio/hi-safe_3a6b11da.mp3',
+    suspicious: '/assets/aistudio/hi-suspicious_1ea47504.mp3',
+    scam: '/assets/aistudio/hi-scam_9c08ddac.mp3',
+    steps: '/assets/aistudio/hi-steps_37ee853a.mp3',
+  },
+  kn: {
+    safe: '/assets/aistudio/kn-safe_8f7bd179.mp3',
+    suspicious: '/assets/aistudio/kn-suspicious_076f8851.mp3',
+    scam: '/assets/aistudio/kn-scam_1ca12f07.mp3',
+    steps: '/assets/aistudio/kn-steps_c3569537.mp3',
+  },
+};
+
+export function resolveClipUrl(lang: LangCode, clipKey: string): string | null {
+  const mapped = UPLOADED_AUDIO_CLIPS[lang]?.[clipKey as ClipKey];
+  return mapped ?? null;
+}
+
+export function verdictToClipKey(verdict: 'good' | 'warn' | 'bad'): ClipKey {
+  if (verdict === 'bad') return 'scam';
+  if (verdict === 'warn') return 'suspicious';
+  return 'safe';
+}
+
 export interface PlayAudioOptions {
   lang: LangCode;
-  clipKey?: string; // Optional local asset clip: /audio/{lang}-{clipKey}.mp3
+  clipKey?: string;
+  clipKeys?: string[];
   textChunks: string[];
   voices?: SpeechSynthesisVoice[];
   onFallbackNotice?: (msg: string | null) => void;
@@ -42,14 +78,14 @@ function sanitizeForSpeech(text: string): string {
 }
 
 /**
- * Natural local audio playback helper:
- * 1) Attempts same-origin local MP3 at `/audio/{lang}-{clip}.mp3` when clipKey is provided.
- * 2) Falls back seamlessly to `window.speechSynthesis` (native regional voice if installed,
- *    or offline phonetic Indic-to-Latin fallback when the device lacks that voice pack).
- * Strictly zero external network requests.
+ * Natural local audio playback helper (strictly zero external network calls):
+ * 1) Plays bundled uploaded MP3 recordings (/assets/aistudio/*.mp3) sequentially
+ *    when available for the selected language (en, hi, kn).
+ * 2) Otherwise attempts same-origin /audio/{lang}-{clip}.mp3 if clipKey is provided.
+ * 3) Falls back smoothly to window.speechSynthesis (+ offline Indic phonetic fallback).
  */
 export function playLocalizedAudio(opts: PlayAudioOptions): void {
-  const { lang, clipKey, textChunks, onFallbackNotice, onStart, onEnd, isCancelled } = opts;
+  const { lang, clipKey, clipKeys, textChunks, onFallbackNotice, onStart, onEnd, isCancelled } = opts;
   stopAllAudio();
   onFallbackNotice?.(null);
 
@@ -131,12 +167,53 @@ export function playLocalizedAudio(opts: PlayAudioOptions): void {
     speakIdx(0);
   };
 
-  // Try optional local MP3 asset first (/audio/{lang}-{clip}.mp3)
+  // Build list of candidate local clip URLs to play sequentially
+  const requestedKeys = clipKeys && clipKeys.length > 0 ? clipKeys : clipKey ? [clipKey] : [];
+  const uploadedUrls = requestedKeys
+    .map((k) => resolveClipUrl(lang, k))
+    .filter((u): u is string => u !== null);
+
+  if (uploadedUrls.length > 0 && typeof Audio !== 'undefined') {
+    onStart?.();
+    const playUrlAt = (idx: number) => {
+      if (isCancelled()) return;
+      if (idx >= uploadedUrls.length) {
+        activeHtmlAudio = null;
+        onEnd?.();
+        return;
+      }
+
+      const audio = new Audio(uploadedUrls[idx]);
+      audio.preload = 'auto';
+      activeHtmlAudio = audio;
+
+      let handled = false;
+      const failToSpeech = () => {
+        if (handled || isCancelled()) return;
+        handled = true;
+        if (activeHtmlAudio === audio) activeHtmlAudio = null;
+        runSpeechFallback();
+      };
+
+      audio.onended = () => {
+        if (handled || isCancelled()) return;
+        handled = true;
+        if (activeHtmlAudio === audio) activeHtmlAudio = null;
+        playUrlAt(idx + 1);
+      };
+      audio.onerror = failToSpeech;
+
+      audio.play().catch(failToSpeech);
+    };
+
+    playUrlAt(0);
+    return;
+  }
+
+  // Secondary check: same-origin /audio/{lang}-{clip}.mp3 for future language packs
   if (clipKey && typeof Audio !== 'undefined') {
-    const localSrc = `/audio/${lang}-${clipKey}.mp3`;
-    const audio = new Audio();
+    const audio = new Audio(`/audio/${lang}-${clipKey}.mp3`);
     audio.preload = 'auto';
-    audio.src = localSrc;
     activeHtmlAudio = audio;
 
     let fellBack = false;
@@ -157,7 +234,6 @@ export function playLocalizedAudio(opts: PlayAudioOptions): void {
       }
     };
     audio.onerror = triggerFallback;
-
     audio.play().catch(triggerFallback);
     return;
   }

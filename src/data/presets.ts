@@ -1,4 +1,4 @@
-export type PresetId = 'fee-sms' | 'apk-app' | 'regional-urgent' | 'legit-emi';
+export type PresetId = 'fee-sms' | 'apk-app' | 'legit-emi';
 
 export interface DemoPreset {
   id: PresetId;
@@ -21,13 +21,6 @@ CONGRATS! Pre-approved Rs. 50,000 instant personal loan with NO CIBIL check, 0% 
     sender: '+91 70452 99104',
     text: `From: +91 70452 99104
 Urgent Loan Credit Rs. 25,000 approved today! Do not search Play Store — install FastRupeePro.apk directly from https://bit.ly/fast-cash-apk and allow contacts access for instant disbursal. Expires in 30 minutes.`,
-  },
-  {
-    id: 'regional-urgent',
-    tag: 'scam',
-    sender: '+91 88901 33412',
-    text: `From: +91 88901 33412
-आपका ₹75,000 लोन बिना सिबिल और 0% ब्याज पर तुरंत पास हो गया है! RBI प्रमाणित ऑफर। अभी 1 घंटे में ₹999 जीएसटी फाइल चार्ज यूपीआई करें वरना आपके कॉन्टैक्ट्स को कॉल और कानूनी कार्रवाई होगी। KYC अपडेट करें: https://hdfcbnk-loan.top/kyc-update`,
   },
   {
     id: 'legit-emi',

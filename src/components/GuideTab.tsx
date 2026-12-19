@@ -1,19 +1,60 @@
-import { useState } from 'react';
-import { Check, PhoneCall, RotateCcw } from 'lucide-react';
-import type { Translation } from '../data/i18n';
+import { useEffect, useRef, useState } from 'react';
+import { Check, PhoneCall, RotateCcw, Square, Volume2 } from 'lucide-react';
+import type { LangCode, Translation } from '../data/i18n';
+import { playLocalizedAudio, stopAllAudio } from '../engine/audio';
 
 interface GuideTabProps {
+  lang: LangCode;
   t: Translation;
 }
 
-export function GuideTab({ t }: GuideTabProps) {
+export function GuideTab({ lang, t }: GuideTabProps) {
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
+  const [speaking, setSpeaking] = useState(false);
+  const runIdRef = useRef(0);
+
+  useEffect(() => {
+    runIdRef.current += 1;
+    stopAllAudio();
+    setSpeaking(false);
+    return () => {
+      runIdRef.current += 1;
+      stopAllAudio();
+    };
+  }, [lang]);
 
   const toggleStep = (index: number) => {
     setCheckedSteps((prev) => ({
       ...prev,
       [index]: !prev[index],
     }));
+  };
+
+  const handleListenSteps = () => {
+    if (speaking) {
+      runIdRef.current += 1;
+      stopAllAudio();
+      setSpeaking(false);
+      return;
+    }
+
+    const runId = ++runIdRef.current;
+    playLocalizedAudio({
+      lang,
+      clipKeys: ['steps'],
+      textChunks: [
+        t.guide.helplineLabel,
+        t.guide.helplineSub,
+        ...t.guide.steps.map((s) => `${s.title}. ${s.body}`),
+      ],
+      onStart: () => {
+        if (runIdRef.current === runId) setSpeaking(true);
+      },
+      onEnd: () => {
+        if (runIdRef.current === runId) setSpeaking(false);
+      },
+      isCancelled: () => runIdRef.current !== runId,
+    });
   };
 
   const completedCount = t.guide.steps.reduce(
@@ -39,16 +80,31 @@ export function GuideTab({ t }: GuideTabProps) {
               {t.guide.intro}
             </p>
           </div>
-          {completedCount > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => setCheckedSteps({})}
+              onClick={handleListenSteps}
+              aria-pressed={speaking}
             >
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>{t.guide.resetChecks}</span>
+              {speaking ? (
+                <Square size={13} aria-hidden="true" />
+              ) : (
+                <Volume2 size={14} aria-hidden="true" />
+              )}
+              <span>{speaking ? t.scan.stopBtn : t.scan.listenBtn}</span>
             </button>
-          )}
+            {completedCount > 0 && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setCheckedSteps({})}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>{t.guide.resetChecks}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Emergency Helpline Banner Box */}

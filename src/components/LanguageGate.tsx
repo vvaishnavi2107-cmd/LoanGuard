@@ -80,7 +80,7 @@ export function LanguageGate({
 
     playLocalizedAudio({
       lang: opt.code,
-      clipKey: 'welcome',
+      clipKey: 'safe',
       textChunks: [opt.sampleSpeech],
       voices,
       onFallbackNotice: (msg) => {
